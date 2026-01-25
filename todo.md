@@ -96,3 +96,21 @@
 - [x] Adicionar docstrings em todos os arquivos frontend (via MAINTENANCE.md)
 - [x] Guia de manutenção e escalabilidade (MAINTENANCE.md)
 - [x] Atualizar README.md com links para documentação
+
+
+## 10. Implementações Finais
+- [x] Formulário completo de pedidos (adicionar/remover itens)
+- [x] Upload de múltiplas fotos da bicicleta
+- [x] Visualização de orçamento antes do envio
+- [x] Botão de envio de orçamento via WhatsApp
+- [ ] Página de detalhes do cliente
+- [ ] Histórico visual de pedidos do cliente
+- [ ] Gráfico de gastos ao longo do tempo
+- [ ] Botão rápido para criar novo pedido
+- [ ] Exportação de relatórios em PDF
+- [ ] Exportação de relatórios em Excel
+- [ ] Filtros personalizáveis nos relatórios
+- [ ] Página de gerenciamento de usuários
+- [ ] Formulário de criação/edição de usuários
+- [ ] Melhorar página pública de aprovação de orçamento
+- [ ] Testes de todas as funcionalidades implementadas

@@ -312,6 +312,52 @@ export async function getOrderById(id: number) {
   return result[0] || null;
 }
 
+export async function getOrderWithDetails(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const order = await getOrderById(id);
+  if (!order) return null;
+  
+  const client = await getClientById(order.clientId);
+  const items = await db.select({
+    id: orderItems.id,
+    orderId: orderItems.orderId,
+    serviceId: orderItems.serviceId,
+    quantity: orderItems.quantity,
+    unitPrice: orderItems.unitPrice,
+    totalPrice: orderItems.subtotal,
+    service: services,
+  }).from(orderItems)
+    .leftJoin(services, eq(orderItems.serviceId, services.id))
+    .where(eq(orderItems.orderId, id));
+  
+  const attachments = await db.select().from(orderAttachments).where(eq(orderAttachments.orderId, id));
+  
+  return {
+    ...order,
+    client,
+    items,
+    attachments,
+  };
+}
+
+export async function updateOrderStatus(id: number, status: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const updateData: any = { status };
+  
+  if (status === 'approved') {
+    updateData.approvedAt = new Date();
+  } else if (status === 'completed') {
+    updateData.completedAt = new Date();
+  }
+  
+  await db.update(orders).set(updateData).where(eq(orders.id, id));
+  return await getOrderById(id);
+}
+
 export async function getOrdersByStatus(status: string) {
   const db = await getDb();
   if (!db) return [];
@@ -364,11 +410,37 @@ export async function updateOrderItem(id: number, data: Partial<InsertOrderItem>
   return item[0] || null;
 }
 
+export async function getOrderItemById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(orderItems).where(eq(orderItems.id, id)).limit(1);
+  return result[0] || null;
+}
+
 export async function deleteOrderItem(id: number) {
   const db = await getDb();
   if (!db) return false;
   await db.delete(orderItems).where(eq(orderItems.id, id));
   return true;
+}
+
+export async function recalculateOrderTotal(orderId: number) {
+  const db = await getDb();
+  if (!db) return;
+  
+  const items = await getOrderItems(orderId);
+  const totalAmount = items.reduce((sum, item) => sum + parseFloat(item.subtotal), 0);
+  
+  const order = await getOrderById(orderId);
+  if (!order) return;
+  
+  const discount = parseFloat(order.discount || '0');
+  const finalAmount = totalAmount - discount;
+  
+  await updateOrder(orderId, {
+    totalAmount: totalAmount.toFixed(2),
+    finalAmount: finalAmount.toFixed(2),
+  });
 }
 
 // ==================== ORDER ATTACHMENT FUNCTIONS ====================

@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import Clients from "./pages/Clients";
 import ClientForm from "./pages/ClientForm";
 import Orders from "./pages/Orders";
+import OrderDetails from "./pages/OrderDetails";
 import Services from "./pages/Services";
 import Remarketing from "./pages/Remarketing";
 import AuditLogs from "./pages/AuditLogs";
@@ -49,6 +50,12 @@ function Router() {
       <Route path="/orders">
         <DashboardLayout>
           <Orders />
+        </DashboardLayout>
+      </Route>
+      
+      <Route path="/orders/:id">
+        <DashboardLayout>
+          <OrderDetails />
         </DashboardLayout>
       </Route>
       

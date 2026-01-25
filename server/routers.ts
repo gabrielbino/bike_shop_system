@@ -233,6 +233,12 @@ export const appRouter = router({
         return await db.getOrderById(input.id);
       }),
     
+    getWithDetails: operatorOrAdminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getOrderWithDetails(input.id);
+      }),
+    
     getByStatus: operatorOrAdminProcedure
       .input(z.object({ status: z.enum(['quote', 'approved', 'in_progress', 'completed', 'cancelled']) }))
       .query(async ({ input }) => {
@@ -272,6 +278,17 @@ export const appRouter = router({
         const { id, ...data } = input;
         const order = await db.updateOrder(id, { ...data, updatedBy: ctx.user.id });
         await logAction(ctx.user.id, ctx.user.name, 'UPDATE_ORDER', 'order', id, data, ctx.req);
+        return order;
+      }),
+    
+    updateStatus: operatorOrAdminProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(['quote', 'approved', 'in_progress', 'completed', 'cancelled']),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const order = await db.updateOrderStatus(input.id, input.status);
+        await logAction(ctx.user.id, ctx.user.name, 'UPDATE_ORDER_STATUS', 'order', input.id, { status: input.status }, ctx.req);
         return order;
       }),
     
@@ -527,6 +544,88 @@ export const appRouter = router({
         
         await logAction(ctx.user.id, ctx.user.name, 'SEND_REMARKETING_WHATSAPP', 'client', input.clientId, { success: result.success }, ctx.req);
         return result;
+      }),
+  }),
+
+  // ==================== ORDER ITEMS ====================
+  
+  orderItems: router({    add: operatorOrAdminProcedure
+      .input(z.object({
+        orderId: z.number(),
+        serviceId: z.number(),
+        quantity: z.number(),
+        unitPrice: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const subtotal = input.quantity * input.unitPrice;
+        const item = await db.createOrderItem({
+          orderId: input.orderId,
+          serviceId: input.serviceId,
+          quantity: input.quantity,
+          unitPrice: input.unitPrice.toString(),
+          subtotal: subtotal.toString(),
+        });
+        
+        // Recalcular total do pedido
+        await db.recalculateOrderTotal(input.orderId);
+        
+        await logAction(ctx.user.id, ctx.user.name, 'ADD_ORDER_ITEM', 'orderItem', item?.id || null, input, ctx.req);
+        return item;
+      }),
+    
+    remove: operatorOrAdminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const item = await db.getOrderItemById(input.id);
+        if (!item) throw new TRPCError({ code: 'NOT_FOUND', message: 'Item não encontrado' });
+        
+        await db.deleteOrderItem(input.id);
+        
+        // Recalcular total do pedido
+        await db.recalculateOrderTotal(item.orderId);
+        
+        await logAction(ctx.user.id, ctx.user.name, 'REMOVE_ORDER_ITEM', 'orderItem', input.id, {}, ctx.req);
+        return { success: true };
+      }),
+  }),
+
+  // ==================== ATTACHMENTS ====================
+  
+  attachments: router({
+    upload: operatorOrAdminProcedure
+      .input(z.object({
+        orderId: z.number(),
+        fileName: z.string(),
+        mimeType: z.string(),
+        fileSize: z.number(),
+        fileBuffer: z.string(), // base64
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const buffer = Buffer.from(input.fileBuffer, 'base64');
+        const fileKey = `orders/${input.orderId}/${Date.now()}-${input.fileName}`;
+        
+        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+        
+        const attachment = await db.createOrderAttachment({
+          orderId: input.orderId,
+          fileUrl: url,
+          fileKey,
+          fileName: input.fileName,
+          mimeType: input.mimeType,
+          fileSize: input.fileSize,
+          uploadedBy: ctx.user.id,
+        });
+        
+        await logAction(ctx.user.id, ctx.user.name, 'UPLOAD_ATTACHMENT', 'attachment', attachment?.id || null, { fileName: input.fileName }, ctx.req);
+        return attachment;
+      }),
+    
+    delete: operatorOrAdminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        await db.deleteOrderAttachment(input.id);
+        await logAction(ctx.user.id, ctx.user.name, 'DELETE_ATTACHMENT', 'attachment', input.id, {}, ctx.req);
+        return { success: true };
       }),
   }),
 
