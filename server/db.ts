@@ -1,11 +1,31 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, gte, lte, sql, or, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, 
+  users, 
+  clients, 
+  services, 
+  orders, 
+  orderItems, 
+  orderAttachments, 
+  systemSettings, 
+  remarketingCampaigns, 
+  remarketingRecipients, 
+  auditLogs,
+  InsertClient,
+  InsertService,
+  InsertOrder,
+  InsertOrderItem,
+  InsertOrderAttachment,
+  InsertSystemSetting,
+  InsertRemarketingCampaign,
+  InsertRemarketingRecipient,
+  InsertAuditLog
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -17,6 +37,8 @@ export async function getDb() {
   }
   return _db;
 }
+
+// ==================== USER FUNCTIONS ====================
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
@@ -85,8 +107,354 @@ export async function getUserByOpenId(openId: string) {
   }
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(users).orderBy(desc(users.createdAt));
+}
+
+export async function updateUserStatus(userId: number, isActive: boolean) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(users).set({ isActive }).where(eq(users.id, userId));
+  return await db.select().from(users).where(eq(users.id, userId)).limit(1).then(r => r[0]);
+}
+
+export async function updateUserRole(userId: number, role: "user" | "admin" | "operator") {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+  return await db.select().from(users).where(eq(users.id, userId)).limit(1).then(r => r[0]);
+}
+
+// ==================== CLIENT FUNCTIONS ====================
+
+export async function getAllClients() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(clients).orderBy(desc(clients.createdAt));
+}
+
+export async function getClientById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
+  return result[0] || null;
+}
+
+export async function searchClients(query: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(clients).where(
+    or(
+      like(clients.name, `%${query}%`),
+      like(clients.phone, `%${query}%`),
+      like(clients.email, `%${query}%`)
+    )
+  ).orderBy(desc(clients.createdAt));
+}
+
+export async function createClient(data: InsertClient) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(clients).values(data);
+  return await getClientById(Number(result[0].insertId));
+}
+
+export async function updateClient(id: number, data: Partial<InsertClient>) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(clients).set(data).where(eq(clients.id, id));
+  return await getClientById(id);
+}
+
+export async function deleteClient(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(clients).where(eq(clients.id, id));
+  return true;
+}
+
+export async function getClientOrders(clientId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orders).where(eq(orders.clientId, clientId)).orderBy(desc(orders.createdAt));
+}
+
+export async function getInactiveClients(daysThreshold: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const thresholdDate = new Date();
+  thresholdDate.setDate(thresholdDate.getDate() - daysThreshold);
+  
+  return await db.select().from(clients).where(
+    or(
+      lte(clients.lastServiceDate, thresholdDate),
+      sql`${clients.lastServiceDate} IS NULL`
+    )
+  ).orderBy(desc(clients.lastServiceDate));
+}
+
+// ==================== SERVICE FUNCTIONS ====================
+
+export async function getAllServices() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(services).where(eq(services.isActive, true)).orderBy(desc(services.createdAt));
+}
+
+export async function getServiceById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(services).where(eq(services.id, id)).limit(1);
+  return result[0] || null;
+}
+
+export async function createService(data: InsertService) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(services).values(data);
+  return await getServiceById(Number(result[0].insertId));
+}
+
+export async function updateService(id: number, data: Partial<InsertService>) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(services).set(data).where(eq(services.id, id));
+  return await getServiceById(id);
+}
+
+export async function deleteService(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.update(services).set({ isActive: false }).where(eq(services.id, id));
+  return true;
+}
+
+// ==================== ORDER FUNCTIONS ====================
+
+export async function getAllOrders() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orders).orderBy(desc(orders.createdAt));
+}
+
+export async function getOrderById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+  return result[0] || null;
+}
+
+export async function getOrdersByStatus(status: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orders).where(eq(orders.status, status as any)).orderBy(desc(orders.createdAt));
+}
+
+export async function createOrder(data: InsertOrder) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(orders).values(data);
+  return await getOrderById(Number(result[0].insertId));
+}
+
+export async function updateOrder(id: number, data: Partial<InsertOrder>) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(orders).set(data).where(eq(orders.id, id));
+  return await getOrderById(id);
+}
+
+export async function deleteOrder(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(orders).where(eq(orders.id, id));
+  return true;
+}
+
+// ==================== ORDER ITEM FUNCTIONS ====================
+
+export async function getOrderItems(orderId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orderItems).where(eq(orderItems.orderId, orderId));
+}
+
+export async function createOrderItem(data: InsertOrderItem) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(orderItems).values(data);
+  const insertId = Number(result[0].insertId);
+  const item = await db.select().from(orderItems).where(eq(orderItems.id, insertId)).limit(1);
+  return item[0] || null;
+}
+
+export async function updateOrderItem(id: number, data: Partial<InsertOrderItem>) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(orderItems).set(data).where(eq(orderItems.id, id));
+  const item = await db.select().from(orderItems).where(eq(orderItems.id, id)).limit(1);
+  return item[0] || null;
+}
+
+export async function deleteOrderItem(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(orderItems).where(eq(orderItems.id, id));
+  return true;
+}
+
+// ==================== ORDER ATTACHMENT FUNCTIONS ====================
+
+export async function getOrderAttachments(orderId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orderAttachments).where(eq(orderAttachments.orderId, orderId));
+}
+
+export async function createOrderAttachment(data: InsertOrderAttachment) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(orderAttachments).values(data);
+  const insertId = Number(result[0].insertId);
+  const attachment = await db.select().from(orderAttachments).where(eq(orderAttachments.id, insertId)).limit(1);
+  return attachment[0] || null;
+}
+
+export async function deleteOrderAttachment(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(orderAttachments).where(eq(orderAttachments.id, id));
+  return true;
+}
+
+// ==================== SYSTEM SETTINGS FUNCTIONS ====================
+
+export async function getSystemSetting(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(systemSettings).where(eq(systemSettings.key, key)).limit(1);
+  return result[0] || null;
+}
+
+export async function getAllSystemSettings() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(systemSettings);
+}
+
+export async function upsertSystemSetting(data: InsertSystemSetting) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(systemSettings).values(data).onDuplicateKeyUpdate({
+    set: { value: data.value, updatedAt: new Date() }
+  });
+  return await getSystemSetting(data.key);
+}
+
+// ==================== REMARKETING FUNCTIONS ====================
+
+export async function createRemarketingCampaign(data: InsertRemarketingCampaign) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(remarketingCampaigns).values(data);
+  const insertId = Number(result[0].insertId);
+  const campaign = await db.select().from(remarketingCampaigns).where(eq(remarketingCampaigns.id, insertId)).limit(1);
+  return campaign[0] || null;
+}
+
+export async function getAllRemarketingCampaigns() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(remarketingCampaigns).orderBy(desc(remarketingCampaigns.sentAt));
+}
+
+export async function createRemarketingRecipient(data: InsertRemarketingRecipient) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.insert(remarketingRecipients).values(data);
+  const insertId = Number(result[0].insertId);
+  const recipient = await db.select().from(remarketingRecipients).where(eq(remarketingRecipients.id, insertId)).limit(1);
+  return recipient[0] || null;
+}
+
+export async function updateRemarketingRecipient(id: number, data: Partial<InsertRemarketingRecipient>) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(remarketingRecipients).set(data).where(eq(remarketingRecipients.id, id));
+  const recipient = await db.select().from(remarketingRecipients).where(eq(remarketingRecipients.id, id)).limit(1);
+  return recipient[0] || null;
+}
+
+export async function getRemarketingRecipients(campaignId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(remarketingRecipients).where(eq(remarketingRecipients.campaignId, campaignId));
+}
+
+export async function updateCampaignStats(campaignId: number, successCount: number, failureCount: number) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(remarketingCampaigns).set({ successCount, failureCount }).where(eq(remarketingCampaigns.id, campaignId));
+  const campaign = await db.select().from(remarketingCampaigns).where(eq(remarketingCampaigns.id, campaignId)).limit(1);
+  return campaign[0] || null;
+}
+
+// ==================== AUDIT LOG FUNCTIONS ====================
+
+export async function createAuditLog(data: InsertAuditLog) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(auditLogs).values(data);
+  return true;
+}
+
+export async function getAuditLogs(limit: number = 100) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(limit);
+}
+
+export async function getAuditLogsByEntity(entity: string, entityId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(auditLogs).where(
+    and(
+      eq(auditLogs.entity, entity),
+      eq(auditLogs.entityId, entityId)
+    )
+  ).orderBy(desc(auditLogs.createdAt));
+}
+
+// ==================== DASHBOARD FUNCTIONS ====================
+
+export async function getDashboardStats() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const [clientCount] = await db.select({ count: sql<number>`count(*)` }).from(clients);
+  const [orderCount] = await db.select({ count: sql<number>`count(*)` }).from(orders);
+  const [quoteCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(eq(orders.status, 'quote'));
+  const [approvedCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(eq(orders.status, 'approved'));
+  const [inProgressCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(eq(orders.status, 'in_progress'));
+  const [completedCount] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(eq(orders.status, 'completed'));
+
+  // Get remarketing threshold
+  const remarketingSetting = await getSystemSetting('remarketing_days_threshold');
+  const daysThreshold = remarketingSetting ? parseInt(remarketingSetting.value) : 180;
+  const inactiveClients = await getInactiveClients(daysThreshold);
+
+  return {
+    totalClients: clientCount?.count || 0,
+    totalOrders: orderCount?.count || 0,
+    quoteOrders: quoteCount?.count || 0,
+    approvedOrders: approvedCount?.count || 0,
+    inProgressOrders: inProgressCount?.count || 0,
+    completedOrders: completedCount?.count || 0,
+    remarketingClients: inactiveClients.length,
+  };
+}

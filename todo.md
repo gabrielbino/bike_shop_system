@@ -1,0 +1,88 @@
+# Sistema de Gerenciamento de Oficina de Bicicletas - TODO
+
+## 1. Configuração Inicial e Banco de Dados
+- [x] Criar schema completo do banco de dados
+- [x] Tabela de clientes (nome, telefone, email, endereço, data último serviço)
+- [x] Tabela de serviços e peças (nome, descrição, preço padrão)
+- [x] Tabela de pedidos (cliente, status, total, observações)
+- [x] Tabela de itens do pedido (pedido, serviço/peça, quantidade, preço)
+- [x] Tabela de anexos/fotos (pedido, URL da foto)
+- [x] Tabela de configurações do sistema (remarketing, desconto, dados oficina)
+- [x] Tabela de logs de auditoria (usuário, ação, entidade, timestamp)
+- [x] Executar migrations do banco de dados
+
+## 2. Backend - APIs tRPC
+- [x] API de clientes (listar, criar, editar, buscar, histórico)
+- [x] API de serviços e peças (CRUD completo - apenas admin)
+- [x] API de pedidos (criar, listar, editar, atualizar status)
+- [x] API de itens do pedido (adicionar, remover, atualizar)
+- [x] API de anexos/fotos (upload para S3, listar, deletar)
+- [x] API de configurações do sistema (obter, atualizar - apenas admin)
+- [x] API de usuários (listar, criar, editar, desativar - apenas admin)
+- [x] API de dashboard (métricas: clientes, pedidos, remarketing)
+- [x] API de remarketing (listar clientes inativos, enviar mensagens)
+- [x] API de logs de auditoria (listar, filtrar)
+- [x] Middleware de autorização por role (admin/operador)
+
+## 3. Integração WhatsApp
+- [x] Configurar integração com API de WhatsApp (WAHA)
+- [x] Endpoint para envio de orçamento via WhatsApp
+- [x] Webhook para receber respostas do WhatsApp
+- [x] Lógica de aprovação automática de pedidos via WhatsApp
+- [x] Endpoint para envio de mensagens de remarketing
+- [x] Template de mensagem de orçamento
+- [x] Template de mensagem de remarketing
+
+## 4. Frontend - Interface do Usuário
+- [x] Configurar tema e design system (Tailwind CSS moderno)
+- [x] Layout principal com navegação (DashboardLayout)
+- [x] Página de Dashboard com métricas principais
+- [x] Página de listagem de clientes com busca e filtros
+- [x] Formulário de cadastro/edição de clientes
+- [ ] Página de detalhes do cliente com histórico
+- [x] Página de listagem de pedidos com filtros por status
+- [ ] Formulário de criação/edição de pedidos
+- [ ] Interface para adicionar serviços/peças ao pedido
+- [ ] Upload de fotos da bicicleta
+- [ ] Visualização de orçamento antes do envio
+- [ ] Botão de envio de orçamento via WhatsApp
+- [x] Página de gerenciamento de serviços e peças (admin)
+- [x] Página de remarketing com lista de clientes inativos
+- [x] Interface de envio de mensagens de remarketing
+- [x] Página de configurações do sistema (admin)
+- [x] Página de gerenciamento de usuários (admin)
+- [x] Página de logs de auditoria (admin)
+
+## 5. Sistema de Remarketing
+- [x] Lógica para identificar clientes inativos (configurável)
+- [x] Tela dedicada de remarketing
+- [x] Filtros e busca na tela de remarketing
+- [x] Seleção múltipla de clientes para envio em lote
+- [x] Configuração de tempo mínimo para remarketing
+- [x] Configuração de texto de campanha de remarketing
+- [x] Histórico de campanhas enviadas
+
+## 6. Funcionalidades Extras
+- [ ] Exportação de relatórios em PDF (futuro)
+- [ ] Exportação de relatórios em Excel (futuro)
+- [ ] Modo escuro (theme switcher) (futuro)
+- [x] Sistema de logs e auditoria básica
+- [ ] Backup automático (configuração) (futuro)
+- [x] Notificações toast para ações importantes
+- [x] Loading states e error handling em todas as telas
+- [x] Validação de formulários com Zod
+-## 7. Testes e Documentação
+- [x] Testes unitários das APIs principais
+- [x] Testes de integração WhatsApp
+- [x] Testes de autorização por role
+- [x] Documentação das rotas da API
+- [x] README.md completo com instruções de uso
+- [x] Guia de configuração do WhatsApp
+- [ ] README com instruções de instalação e uso
+
+## 8. Finalização
+- [ ] Revisão de UX e responsividade
+- [ ] Otimização de performance
+- [ ] Verificação de segurança
+- [ ] Criar checkpoint final
+- [ ] Preparar documentação de entrega

@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1769355914652,
+      "tag": "0000_parched_lilith",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1769356063544,
+      "tag": "0001_shallow_namor",
+      "breakpoints": true
+    }
+  ]
 }
