@@ -246,6 +246,52 @@ O sistema é totalmente responsivo e funciona perfeitamente em:
 - Componentes shadcn/ui
 - Tailwind CSS 4
 
+## 📚 Documentação Técnica Completa
+
+Para desenvolvedores e mantenedores do sistema, consulte a documentação técnica detalhada:
+
+### [📖 INSTALLATION.md](./docs/INSTALLATION.md)
+Guia completo de instalação e execução local do projeto após clonar do GitHub. Inclui:
+- Pré-requisitos e dependências
+- Configuração do ambiente de desenvolvimento
+- Execução local do frontend e backend
+- Configuração do banco de dados
+- Troubleshooting de problemas comuns
+
+### [📱 WHATSAPP_TESTING.md](./docs/WHATSAPP_TESTING.md)
+Guia detalhado de teste da integração WhatsApp. Inclui:
+- Configuração da instância WAHA (local e cloud)
+- Conexão do WhatsApp via QR Code
+- Testes de envio de mensagens
+- Testes de envio de orçamentos
+- Testes de aprovação via webhook
+- Testes de remarketing em lote
+- Validação de tratamento de erros
+- Solução de problemas comuns
+
+### [🏗️ ARCHITECTURE.md](./docs/ARCHITECTURE.md)
+Documentação completa da arquitetura e fluxo de dados. Inclui:
+- Visão geral da arquitetura em camadas
+- Estrutura de diretórios detalhada
+- Fluxo de dados completo (início, meio e fim)
+- Comunicação entre módulos
+- Padrões de design utilizados
+- Modelo de dados completo com relacionamentos
+- Estratégias de escalabilidade
+- Considerações de segurança
+
+### [🔧 MAINTENANCE.md](./docs/MAINTENANCE.md)
+Guia de manutenção, escalabilidade e documentação de código. Inclui:
+- Documentação de todos os módulos principais
+- Explicação detalhada de cada função e método
+- Boas práticas de código
+- Padrões de nomenclatura
+- Tratamento de erros e validação
+- Estratégias de escalabilidade (horizontal e vertical)
+- Monitoramento e observabilidade
+- Troubleshooting comum
+- Roadmap de evolução do sistema
+
 ## 🔧 Manutenção
 
 ### Backup do Banco de Dados
@@ -256,6 +302,9 @@ Os logs de auditoria são mantidos permanentemente e podem ser consultados na p�
 
 ### Atualizações
 O sistema é atualizado automaticamente quando você faz deploy de uma nova versão através do painel Manus.
+
+### Desenvolvimento Local
+Para executar o projeto localmente após clonar do GitHub, consulte [INSTALLATION.md](./docs/INSTALLATION.md).
 
 ## 📞 Suporte
 

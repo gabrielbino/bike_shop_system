@@ -1,4 +1,19 @@
-import { eq, desc, and, gte, lte, sql, or, like } from "drizzle-orm";
+/**
+ * Database Access Layer
+ * 
+ * Este módulo fornece funções helpers para acesso ao banco de dados usando Drizzle ORM.
+ * Todas as queries ao banco devem ser encapsuladas aqui para facilitar reutilização e manutenção.
+ * 
+ * Padrões:
+ * - Todas as funções são assíncronas e retornam Promises
+ * - Funções de leitura retornam objetos ou arrays tipados
+ * - Funções de escrita retornam void ou o objeto criado
+ * - Erros são logados e propagados para o caller
+ * 
+ * @module server/db
+ */
+
+import { eq, and, or, desc, sql, gte, lt, lte, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -26,6 +41,22 @@ import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
+/**
+ * Obtém a instância do Drizzle ORM conectada ao banco de dados.
+ * 
+ * A conexão é criada lazy (apenas quando necessária) e reutilizada em todas as requisições.
+ * Se a conexão falhar, retorna null e loga o erro no console.
+ * 
+ * @returns {Promise<ReturnType<typeof drizzle> | null>} Instância do Drizzle ORM ou null se falhar
+ * 
+ * @example
+ * const db = await getDb();
+ * if (!db) {
+ *   console.error("Database not available");
+ *   return;
+ * }
+ * const users = await db.select().from(users);
+ */
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -40,6 +71,38 @@ export async function getDb() {
 
 // ==================== USER FUNCTIONS ====================
 
+/**
+ * Cria ou atualiza um usuário no banco de dados.
+ * 
+ * Esta função é chamada durante o callback OAuth para sincronizar dados do usuário.
+ * Se o usuário já existe (baseado em openId), seus dados são atualizados.
+ * Se não existe, um novo registro é criado.
+ * 
+ * Regras especiais:
+ * - Se o openId corresponde ao OWNER_OPEN_ID, o usuário é automaticamente admin
+ * - lastSignedIn é sempre atualizado para a data atual
+ * - Campos undefined são ignorados, null é salvo como NULL no banco
+ * 
+ * @param {InsertUser} user - Dados do usuário para inserir/atualizar
+ * @param {string} user.openId - Identificador único OAuth (obrigatório)
+ * @param {string} [user.name] - Nome completo do usuário
+ * @param {string} [user.email] - Email do usuário
+ * @param {string} [user.loginMethod] - Método de login (manus, google, etc)
+ * @param {'admin'|'operator'|'user'} [user.role] - Perfil de acesso
+ * @param {Date} [user.lastSignedIn] - Data de último login
+ * 
+ * @returns {Promise<void>}
+ * @throws {Error} Se openId não for fornecido
+ * 
+ * @example
+ * await upsertUser({
+ *   openId: 'oauth-user-123',
+ *   name: 'João Silva',
+ *   email: 'joao@example.com',
+ *   loginMethod: 'manus',
+ *   role: 'operator'
+ * });
+ */
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
