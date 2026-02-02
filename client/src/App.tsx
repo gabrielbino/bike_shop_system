@@ -7,6 +7,7 @@ import DashboardLayout from "./components/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import Clients from "./pages/Clients";
 import ClientForm from "./pages/ClientForm";
+import ClientDetails from "./pages/ClientDetails";
 import Orders from "./pages/Orders";
 import OrderDetails from "./pages/OrderDetails";
 import Services from "./pages/Services";
@@ -41,9 +42,15 @@ function Router() {
         </DashboardLayout>
       </Route>
       
-      <Route path="/clients/:id">
+      <Route path="/clients/:id/edit">
         <DashboardLayout>
           <ClientForm />
+        </DashboardLayout>
+      </Route>
+      
+      <Route path="/clients/:id">
+        <DashboardLayout>
+          <ClientDetails />
         </DashboardLayout>
       </Route>
       

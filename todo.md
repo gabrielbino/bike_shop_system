@@ -114,3 +114,11 @@
 - [ ] Formulário de criação/edição de usuários
 - [ ] Melhorar página pública de aprovação de orçamento
 - [ ] Testes de todas as funcionalidades implementadas
+
+## 11. Página de Detalhes do Cliente
+- [x] Criar componente ClientDetails.tsx com informações básicas
+- [x] Implementar timeline visual de histórico de pedidos
+- [x] Adicionar gráfico de gastos ao longo do tempo (Recharts)
+- [x] Botão rápido para criar novo pedido vinculado ao cliente
+- [x] Adicionar rota /clients/:id no App.tsx
+- [x] Testar todas as funcionalidades
