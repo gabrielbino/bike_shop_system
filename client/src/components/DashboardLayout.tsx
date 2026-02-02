@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users, FileText, Wrench, TrendingUp, Settings, History } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, FileText, Wrench, TrendingUp, Settings, History, UserCog } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -33,6 +33,7 @@ const menuItems = [
   { icon: FileText, label: "Pedidos", path: "/orders" },
   { icon: Wrench, label: "Servi\u00e7os", path: "/services" },
   { icon: TrendingUp, label: "Remarketing", path: "/remarketing" },
+  { icon: UserCog, label: "Usu\u00e1rios", path: "/users", adminOnly: true },
   { icon: History, label: "Logs", path: "/audit-logs", adminOnly: true },
   { icon: Settings, label: "Configura\u00e7\u00f5es", path: "/settings", adminOnly: true },
 ];

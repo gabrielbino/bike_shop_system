@@ -193,6 +193,47 @@ export async function updateUserRole(userId: number, role: "user" | "admin" | "o
   return await db.select().from(users).where(eq(users.id, userId)).limit(1).then(r => r[0]);
 }
 
+export async function createUser(data: { name: string; email: string; role: "user" | "admin" }) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  // Generate a temporary openId (in production, this should be handled by OAuth)
+  const tempOpenId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  
+  await db.insert(users).values({
+    openId: tempOpenId,
+    name: data.name,
+    email: data.email,
+    role: data.role,
+    loginMethod: 'manual',
+  });
+  
+  // Get the newly created user by openId
+  return await db.select().from(users).where(eq(users.openId, tempOpenId)).limit(1).then(r => r[0]);
+}
+
+export async function updateUser(userId: number, data: { name?: string; email?: string; role: "user" | "admin" }) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const updateData: any = { role: data.role };
+  if (data.name !== undefined) updateData.name = data.name;
+  if (data.email !== undefined) updateData.email = data.email;
+  
+  await db.update(users).set(updateData).where(eq(users.id, userId));
+  return await db.select().from(users).where(eq(users.id, userId)).limit(1).then(r => r[0]);
+}
+
+export async function deleteUser(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  // Soft delete by marking as inactive (if you have an isActive field)
+  // For now, we'll just delete the user
+  await db.delete(users).where(eq(users.id, userId));
+  return { success: true };
+}
+
 // ==================== CLIENT FUNCTIONS ====================
 
 export async function getAllClients() {

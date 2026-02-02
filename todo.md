@@ -132,3 +132,16 @@
 - [x] Botão de salvar pedido
 - [x] Adicionar rota /orders/new no App.tsx
 - [x] Testar criação de pedido com e sem cliente pré-selecionado
+
+
+## 13. Página de Gerenciamento de Usuários
+- [x] Criar componente Users.tsx com listagem de usuários
+- [x] Tabela mostrando nome, email, role, último acesso e ações
+- [x] Filtros por role (admin/user) e status (ativo/inativo)
+- [x] Formulário de criação de novo usuário (dialog)
+- [x] Formulário de edição de usuário existente (dialog)
+- [x] Funcionalidade de alteração de role com confirmação
+- [x] Funcionalidade de desativação de usuário com confirmação
+- [x] Adicionar rota /users no App.tsx
+- [x] Adicionar item "Usuários" no menu do DashboardLayout (admin only)
+- [x] Testar todas as operações CRUD

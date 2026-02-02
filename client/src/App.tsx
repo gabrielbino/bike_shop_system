@@ -15,6 +15,7 @@ import Services from "./pages/Services";
 import Remarketing from "./pages/Remarketing";
 import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
+import Users from "./pages/Users";
 import ApproveQuote from "./pages/ApproveQuote";
 import NotFound from "./pages/NotFound";
 
@@ -94,6 +95,12 @@ function Router() {
       <Route path="/settings">
         <DashboardLayout>
           <Settings />
+        </DashboardLayout>
+      </Route>
+      
+      <Route path="/users">
+        <DashboardLayout>
+          <Users />
         </DashboardLayout>
       </Route>
       

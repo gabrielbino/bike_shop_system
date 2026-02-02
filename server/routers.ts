@@ -89,6 +89,39 @@ export const appRouter = router({
         await logAction(ctx.user.id, ctx.user.name, 'UPDATE_USER_ROLE', 'user', input.userId, input, ctx.req);
         return user;
       }),
+    
+    create: adminProcedure
+      .input(z.object({
+        name: z.string(),
+        email: z.string().email(),
+        role: z.enum(['user', 'admin']),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await db.createUser(input);
+        await logAction(ctx.user.id, ctx.user.name, 'CREATE_USER', 'user', user?.id || 0, input, ctx.req);
+        return user;
+      }),
+    
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        email: z.string().email().optional(),
+        role: z.enum(['user', 'admin']),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await db.updateUser(input.id, input);
+        await logAction(ctx.user.id, ctx.user.name, 'UPDATE_USER', 'user', input.id, input, ctx.req);
+        return user;
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await db.deleteUser(input.id);
+        await logAction(ctx.user.id, ctx.user.name, 'DELETE_USER', 'user', input.id, input, ctx.req);
+        return user;
+      }),
   }),
 
   // ==================== CLIENTS ====================
