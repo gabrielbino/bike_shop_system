@@ -122,3 +122,13 @@
 - [x] Botão rápido para criar novo pedido vinculado ao cliente
 - [x] Adicionar rota /clients/:id no App.tsx
 - [x] Testar todas as funcionalidades
+
+## 12. Página de Criação de Pedido (OrderForm)
+- [x] Criar componente OrderForm.tsx com formulário básico
+- [x] Implementar seletor de cliente com pré-seleção via query parameter
+- [x] Interface para adicionar/remover serviços e peças
+- [x] Cálculo automático de subtotal e total
+- [x] Campo de observações
+- [x] Botão de salvar pedido
+- [x] Adicionar rota /orders/new no App.tsx
+- [x] Testar criação de pedido com e sem cliente pré-selecionado

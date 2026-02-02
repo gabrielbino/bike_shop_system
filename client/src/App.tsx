@@ -10,6 +10,7 @@ import ClientForm from "./pages/ClientForm";
 import ClientDetails from "./pages/ClientDetails";
 import Orders from "./pages/Orders";
 import OrderDetails from "./pages/OrderDetails";
+import OrderForm from "./pages/OrderForm";
 import Services from "./pages/Services";
 import Remarketing from "./pages/Remarketing";
 import AuditLogs from "./pages/AuditLogs";
@@ -57,6 +58,12 @@ function Router() {
       <Route path="/orders">
         <DashboardLayout>
           <Orders />
+        </DashboardLayout>
+      </Route>
+      
+      <Route path="/orders/new">
+        <DashboardLayout>
+          <OrderForm />
         </DashboardLayout>
       </Route>
       
